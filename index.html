@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alumni SMA Negeri 5 Cirebon</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+        }
+        
+        .tab-active {
+            border-bottom: 3px solid #667eea;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .search-input {
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full"><!-- Login Screen (shown when not logged in) -->
+  <div id="login-screen" class="w-full h-full overflow-auto gradient-bg flex items-center justify-center p-4" style="display: none;">
+   <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8">
+    <div class="text-center mb-8">
+     <div class="w-24 h-24 mx-auto mb-4 flex items-center justify-center"><img src="https://i.ibb.co.com/spgpStDv/logo-sma-5.png" alt="Logo SMA Negeri 5 Cirebon" class="w-full h-full object-contain">
+     </div>
+     <h1 class="text-3xl font-bold text-gray-800 mb-2">Alumni SMAN 5 Cirebon</h1>
+     <p class="text-gray-600">Masuk untuk mengakses website alumni</p>
+    </div><!-- Login Form -->
+    <div id="main-login-form">
+     <form onsubmit="handleMainLogin(event)" class="space-y-4">
+      <div><label class="block text-gray-700 font-semibold mb-2" for="main-login-email">Email</label> <input type="email" id="main-login-email" required class="border border-gray-300 rounded-lg px-4 py-3 w-full focus:outline-none focus:border-purple-500">
+      </div>
+      <div><label class="block text-gray-700 font-semibold mb-2" for="main-login-password">Password</label> <input type="password" id="main-login-password" required class="border border-gray-300 rounded-lg px-4 py-3 w-full focus:outline-none focus:border-purple-500">
+      </div><button type="submit" id="main-login-submit-btn" class="w-full bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition font-semibold text-lg"> Masuk </button>
+     </form>
+     <p class="text-center text-gray-600 mt-4"><button onclick="showForgotPasswordForm()" class="text-purple-600 hover:underline text-sm">Lupa password?</button></p>
+     <p class="text-center text-gray-600 mt-2">Belum punya akun? <button onclick="showMainRegisterForm()" class="text-purple-600 font-semibold hover:underline">Daftar sekarang</button></p>
+    </div><!-- Forgot Password Form -->
+    <div id="main-forgot-password-form" class="hidden">
+     <h3 class="text-2xl font-bold text-gray-800 mb-4">🔑 Lupa Password</h3>
+     <p class="text-gray-600 mb-4">Masukkan email Anda dan kami akan mengirimkan password Anda.</p>
+     <form onsubmit="handleForgotPassword(event)" class="space-y-4">
+      <div><label class="block text-gray-700 font-semibold mb-2" for="forgot-password-email">Email</label> <input type="email" id="forgot-password-email" required class="border border-gray-300 rounded-lg px-4 py-3 w-full focus:outline-none focus:border-purple-500">
+      </div><button type="submit" id="forgot-password-submit-btn" class="w-full bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition font-semibold text-lg"> Kirim Password </button>
+     </form>
+     <p class="text-center text-gray-600 mt-6"><button onclick="showMainLoginForm()" class="text-purple-600 font-semibold hover:underline">Kembali ke Login</button></p>
+    </div><!-- Register Form -->
+    <div id="main-register-form" class="hidden">
+     <form onsubmit="handleMainRegister(event)" class="space-y-4">
+      <div><label class="block text-gray-700 font-semibold mb-2" for="main-register-name">Nama Lengkap</label> <input type="text" id="main-register-name" required class="border border-gray-300 rounded-lg px-4 py-3 w-full focus:outline-none focus:border-purple-500">
+      </div>
+      <div><label class="block text-gray-700 font-semibold mb-2" for="main-register-email">Email</label> <input type="email" id="main-register-email" required class="border border-gray-300 rounded-lg px-4 py-3 w-full focus:outline-none focus:border-purple-500">
+      </div>
+      <div><label class="block text-gray-700 font-semibold mb-2" for="main-register-password">Password</label> <input type="password" id="main-register-password" required minlength="6" class="border border-gray-300 rounded-lg px-4 py-3 w-full focus:outline-none focus:border-purple-500">
+      </div>
+      <div><label class="block text-gray-700 font-semibold mb-2" for="main-register-angkatan">Angkatan</label> <input type="text" id="main-register-angkatan" required placeholder="Contoh: 2015" class="border border-gray-300 rounded-lg px-4 py-3 w-full focus:outline-none focus:border-purple-500">
+      </div>
+      <div><label class="block text-gray-700 font-semibold mb-2" for="main-register-jurusan">Jurusan</label> <select id="main-register-jurusan" class="border border-gray-300 rounded-lg px-4 py-3 w-full focus:outline-none focus:border-purple-500"> <option value="IPA">IPA</option> <option value="IPS">IPS</option> <option value="BAHASA">BAHASA</option> <option value="BIOLOGI">BIOLOGI</option> <option value="FISIKA">FISIKA</option> </select>
+      </div><button type="submit" id="main-register-submit-btn" class="w-full bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition font-semibold text-lg"> Daftar </button>
+     </form>
+     <p class="text-center text-gray-600 mt-6">Sudah punya akun? <button onclick="showMainLoginForm()" class="text-purple-600 font-semibold hover:underline">Login di sini</button></p>
+    </div>
+   </div>
+  </div>
+  <div id="app" class="w-full h-full overflow-auto bg-gray-50" style="display: none;"><!-- Header -->
+   <header class="gradient-bg text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-6">
+     <div class="flex items-center justify-between">
+      <div>
+       <h1 id="site-title" class="text-3xl font-bold">SMA Negeri 5 Kota Cirebon</h1>
+       <p id="site-tagline" class="text-blue-100 mt-1">Bersatu dalam Kebersamaan</p>
+      </div>
+      <div class="text-right"><button onclick="handleLogout()" class="bg-red-500 text-white px-6 py-2 rounded-lg font-semibold hover:bg-red-600 transition"> 🚪 Keluar </button>
+      </div>
+     </div>
+    </div>
+   </header><!-- Welcome Banner -->
+   <div class="bg-white border-b">
+    <div class="max-w-7xl mx-auto px-4 py-8 text-center">
+     <h2 id="welcome-message" class="text-2xl font-bold text-gray-800">Selamat datang di komunitas alumni</h2>
+     <p class="text-gray-600 mt-2">Tetap terhubung dengan teman-teman dan berkembang bersama</p>
+    </div>
+   </div><!-- Navigation Tabs -->
+   <nav class="bg-white shadow-sm sticky top-0 z-10">
+    <div class="max-w-7xl mx-auto px-4">
+     <div class="flex space-x-8 overflow-x-auto"><button onclick="showSection('profil')" class="tab-btn py-4 px-2 whitespace-nowrap tab-active" data-tab="profil"> ✍️ ISI DATA DULU </button> <button onclick="showSection('direktori')" class="tab-btn py-4 px-2 whitespace-nowrap" data-tab="direktori"> 📋 Direktori Alumni </button> <button onclick="showSection('berita')" class="tab-btn py-4 px-2 whitespace-nowrap" data-tab="berita"> 📰 Berita </button> <button onclick="showSection('event')" class="tab-btn py-4 px-2 whitespace-nowrap" data-tab="event"> 🎉 Event </button> <button onclick="showSection('karier')" class="tab-btn py-4 px-2 whitespace-nowrap" data-tab="karier"> 💼 Lowongan Karier </button> <button onclick="showSection('bisnis')" class="tab-btn py-4 px-2 whitespace-nowrap" data-tab="bisnis"> 🤝 Peluang Bisnis </button>
+     </div>
+    </div>
+   </nav><!-- Main Content -->
+   <main class="max-w-7xl mx-auto px-4 py-8"><!-- Direktori Alumni Section -->
+    <div id="section-direktori" class="section-content hidden">
+     <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h3 class="text-2xl font-bold text-gray-800 mb-4">🔍 Cari Alumni</h3>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4"><input type="text" id="search-name" placeholder="Nama alumni..." class="search-input border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500"> <input type="text" id="search-angkatan" placeholder="Angkatan..." class="search-input border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500"> <input type="text" id="search-profesi" placeholder="Profesi..." class="search-input border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500"> <input type="text" id="search-lokasi" placeholder="Alamat..." class="search-input border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500">
+      </div>
+     </div>
+     <div id="alumni-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><!-- Alumni cards will be rendered here -->
+     </div>
+     <div id="alumni-empty" class="text-center py-12 hidden">
+      <p class="text-gray-500 text-lg">Belum ada data alumni. Mulai dengan mengisi profil Anda di tab "ISI DATA DULU"!</p>
+     </div>
+    </div><!-- Berita Section -->
+    <div id="section-berita" class="section-content hidden">
+     <div class="flex justify-between items-center mb-6">
+      <h3 class="text-2xl font-bold text-gray-800">📰 Berita &amp; Pengumuman</h3><button onclick="showAddBerita()" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition font-semibold"> + Buat Berita </button>
+     </div>
+     <div id="berita-form" class="bg-white rounded-lg shadow-md p-6 mb-6 hidden">
+      <h4 class="text-xl font-bold text-gray-800 mb-4">Buat Berita Baru</h4>
+      <form onsubmit="submitBerita(event)" class="space-y-4">
+       <div><label class="block text-gray-700 font-semibold mb-2" for="berita-title">Judul</label> <input type="text" id="berita-title" required class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500">
+       </div>
+       <div><label class="block text-gray-700 font-semibold mb-2" for="berita-category">Kategori</label> <select id="berita-category" class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500"> <option value="Pengumuman">Pengumuman</option> <option value="Reuni">Reuni</option> <option value="Prestasi">Prestasi</option> <option value="Umum">Umum</option> </select>
+       </div>
+       <div><label class="block text-gray-700 font-semibold mb-2" for="berita-content">Isi Berita</label> <textarea id="berita-content" required rows="4" class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500"></textarea>
+       </div>
+       <div class="flex gap-3"><button type="submit" id="berita-submit-btn" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition font-semibold"> Publikasikan </button> <button type="button" onclick="hideAddBerita()" class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition font-semibold"> Batal </button>
+       </div>
+      </form>
+     </div>
+     <div id="berita-list" class="space-y-4"><!-- Berita cards will be rendered here -->
+     </div>
+     <div id="berita-empty" class="text-center py-12 hidden">
+      <p class="text-gray-500 text-lg">Belum ada berita. Jadilah yang pertama membuat pengumuman!</p>
+     </div>
+    </div><!-- Event Section -->
+    <div id="section-event" class="section-content hidden">
+     <div class="flex justify-between items-center mb-6">
+      <h3 class="text-2xl font-bold text-gray-800">🎉 Event Alumni</h3><button onclick="showAddEvent()" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition font-semibold"> + Buat Event </button>
+     </div>
+     <div id="event-form" class="bg-white rounded-lg shadow-md p-6 mb-6 hidden">
+      <h4 class="text-xl font-bold text-gray-800 mb-4">Buat Event Baru</h4>
+      <form onsubmit="submitEvent(event)" class="space-y-4">
+       <div><label class="block text-gray-700 font-semibold mb-2" for="event-title">Nama Event</label> <input type="text" id="event-title" required class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500">
+       </div>
+       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div><label class="block text-gray-700 font-semibold mb-2" for="event-date">Tanggal</label> <input type="date" id="event-date" required class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500">
+        </div>
+        <div><label class="block text-gray-700 font-semibold mb-2" for="event-location">Lokasi</label> <input type="text" id="event-location" required class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500">
+        </div>
+       </div>
+       <div><label class="block text-gray-700 font-semibold mb-2" for="event-description">Deskripsi</label> <textarea id="event-description" required rows="4" class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500"></textarea>
+       </div>
+       <div class="flex gap-3"><button type="submit" id="event-submit-btn" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition font-semibold"> Buat Event </button> <button type="button" onclick="hideAddEvent()" class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition font-semibold"> Batal </button>
+       </div>
+      </form>
+     </div>
+     <div id="event-list" class="grid grid-cols-1 md:grid-cols-2 gap-6"><!-- Event cards will be rendered here -->
+     </div>
+     <div id="event-empty" class="text-center py-12 hidden">
+      <p class="text-gray-500 text-lg">Belum ada event. Buat event pertama untuk mengumpulkan alumni!</p>
+     </div>
+    </div><!-- Karier Section -->
+    <div id="section-karier" class="section-content hidden">
+     <div class="flex justify-between items-center mb-6">
+      <h3 class="text-2xl font-bold text-gray-800">💼 Lowongan Karier</h3><button onclick="showAddKarier()" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition font-semibold"> + Posting Lowongan </button>
+     </div>
+     <div id="karier-form" class="bg-white rounded-lg shadow-md p-6 mb-6 hidden">
+      <h4 class="text-xl font-bold text-gray-800 mb-4">Posting Lowongan Kerja</h4>
+      <form onsubmit="submitKarier(event)" class="space-y-4">
+       <div><label class="block text-gray-700 font-semibold mb-2" for="karier-company">Perusahaan</label> <input type="text" id="karier-company" required class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500">
+       </div>
+       <div><label class="block text-gray-700 font-semibold mb-2" for="karier-position">Posisi</label> <input type="text" id="karier-position" required class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500">
+       </div>
+       <div><label class="block text-gray-700 font-semibold mb-2" for="karier-location">Lokasi</label> <input type="text" id="karier-location" required class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500">
+       </div>
+       <div><label class="block text-gray-700 font-semibold mb-2" for="karier-requirements">Kualifikasi</label> <textarea id="karier-requirements" required rows="3" class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500"></textarea>
+       </div>
+       <div><label class="block text-gray-700 font-semibold mb-2" for="karier-description">Deskripsi Pekerjaan</label> <textarea id="karier-description" required rows="4" class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500"></textarea>
+       </div>
+       <div class="flex gap-3"><button type="submit" id="karier-submit-btn" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition font-semibold"> Posting Lowongan </button> <button type="button" onclick="hideAddKarier()" class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition font-semibold"> Batal </button>
+       </div>
+      </form>
+     </div>
+     <div id="karier-list" class="space-y-4"><!-- Karier cards will be rendered here -->
+     </div>
+     <div id="karier-empty" class="text-center py-12 hidden">
+      <p class="text-gray-500 text-lg">Belum ada lowongan. Bantu sesama alumni dengan posting lowongan kerja!</p>
+     </div>
+    </div><!-- Bisnis Section -->
+    <div id="section-bisnis" class="section-content hidden">
+     <div class="flex justify-between items-center mb-6">
+      <h3 class="text-2xl font-bold text-gray-800">🤝 Peluang Bisnis</h3><button onclick="showAddBisnis()" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition font-semibold"> + Tawarkan Peluang </button>
+     </div>
+     <div id="bisnis-form" class="bg-white rounded-lg shadow-md p-6 mb-6 hidden">
+      <h4 class="text-xl font-bold text-gray-800 mb-4">Tawarkan Peluang Bisnis</h4>
+      <form onsubmit="submitBisnis(event)" class="space-y-4">
+       <div><label class="block text-gray-700 font-semibold mb-2" for="bisnis-title">Judul Peluang</label> <input type="text" id="bisnis-title" required class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500">
+       </div>
+       <div><label class="block text-gray-700 font-semibold mb-2" for="bisnis-category">Jenis</label> <select id="bisnis-category" class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500"> <option value="Kerjasama">Kerjasama Usaha</option> <option value="Investasi">Peluang Investasi</option> <option value="Franchise">Franchise</option> <option value="Partnership">Partnership</option> <option value="Lainnya">Lainnya</option> </select>
+       </div>
+       <div><label class="block text-gray-700 font-semibold mb-2" for="bisnis-kontak">Kontak</label> <input type="text" id="bisnis-kontak" required placeholder="Email atau nomor telepon" class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500">
+       </div>
+       <div><label class="block text-gray-700 font-semibold mb-2" for="bisnis-description">Deskripsi Peluang</label> <textarea id="bisnis-description" required rows="4" class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500"></textarea>
+       </div>
+       <div class="flex gap-3"><button type="submit" id="bisnis-submit-btn" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition font-semibold"> Posting Peluang </button> <button type="button" onclick="hideAddBisnis()" class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition font-semibold"> Batal </button>
+       </div>
+      </form>
+     </div>
+     <div id="bisnis-list" class="space-y-4"><!-- Bisnis cards will be rendered here -->
+     </div>
+     <div id="bisnis-empty" class="text-center py-12 hidden">
+      <p class="text-gray-500 text-lg">Belum ada peluang bisnis. Berbagi peluang untuk berkembang bersama!</p>
+     </div>
+    </div><!-- Profil Section -->
+    <div id="section-profil" class="section-content">
+     <div class="bg-white rounded-lg shadow-md p-6">
+      <h3 class="text-2xl font-bold text-gray-800 mb-6">✍️ ISI DATA DULU</h3>
+      <form onsubmit="submitProfil(event)" class="space-y-4">
+       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div><label class="block text-gray-700 font-semibold mb-2" for="profil-name">Nama Lengkap</label> <input type="text" id="profil-name" required class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500">
+        </div>
+        <div><label class="block text-gray-700 font-semibold mb-2" for="profil-angkatan">Angkatan</label> <input type="text" id="profil-angkatan" required placeholder="Contoh: 2015" class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500">
+        </div>
+       </div>
+       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div><label class="block text-gray-700 font-semibold mb-2" for="profil-jurusan">Jurusan</label> <select id="profil-jurusan" class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500"> <option value="IPA">IPA</option> <option value="IPS">IPS</option> <option value="BAHASA">BAHASA</option> <option value="BIOLOGI">BIOLOGI</option> <option value="FISIKA">FISIKA</option> </select>
+        </div>
+        <div><label class="block text-gray-700 font-semibold mb-2" for="profil-profesi">Profesi Saat Ini</label> <input type="text" id="profil-profesi" required class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500">
+        </div>
+       </div>
+       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div><label class="block text-gray-700 font-semibold mb-2" for="profil-lokasi">Alamat Lengkap</label> <input type="text" id="profil-lokasi" required placeholder="Alamat lengkap tempat tinggal" class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500">
+        </div>
+        <div><label class="block text-gray-700 font-semibold mb-2" for="profil-kontak">Kontak</label> <input type="text" id="profil-kontak" required placeholder="Email atau nomor telepon" class="border border-gray-300 rounded-lg px-4 py-2 w-full focus:outline-none focus:border-purple-500">
+        </div>
+       </div><button type="submit" id="profil-submit-btn" class="bg-purple-600 text-white px-8 py-3 rounded-lg hover:bg-purple-700 transition font-semibold text-lg"> Simpan Profil </button>
+      </form>
+     </div>
+    </div>
+   </main><!-- Footer -->
+   <footer class="bg-gray-800 text-white mt-12">
+    <div class="max-w-7xl mx-auto px-4 py-8 text-center">
+     <p class="text-gray-300">© 2026 Alumni SMA Negeri 5 Kota Cirebon. Tetap Terhubung, Tetap Berkembang.</p>
+    </div>
+   </footer>
+  </div>
+  <script>
+        const defaultConfig = {
+            site_title: "SMA Negeri 5 Kota Cirebon",
+            site_tagline: "Bersatu dalam Kebersamaan",
+            welcome_message: "Selamat datang di komunitas alumni",
+            background_color: "#f9fafb",
+            surface_color: "#ffffff",
+            text_color: "#1f2937",
+            primary_action_color: "#667eea",
+            secondary_action_color: "#764ba2"
+        };
+
+        let allData = [];
+        let currentUser = null;
+
+        const dataHandler = {
+            onDataChanged(data) {
+                allData = data;
+                renderAllSections();
+                checkLoginStatus();
+            }
+        };
+
+        function checkLoginStatus() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showMainApp();
+            } else {
+                showLoginScreen();
+            }
+        }
+
+        function showLoginScreen() {
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('app').style.display = 'none';
+        }
+
+        function showMainApp() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app').style.display = 'block';
+        }
+        
+        window.addEventListener('DOMContentLoaded', function() {
+            checkLoginStatus();
+        });
+
+        function showMainLoginForm() {
+            document.getElementById('main-login-form').classList.remove('hidden');
+            document.getElementById('main-register-form').classList.add('hidden');
+            document.getElementById('main-forgot-password-form').classList.add('hidden');
+        }
+
+        function showMainRegisterForm() {
+            document.getElementById('main-login-form').classList.add('hidden');
+            document.getElementById('main-register-form').classList.remove('hidden');
+            document.getElementById('main-forgot-password-form').classList.add('hidden');
+        }
+
+        function showForgotPasswordForm() {
+            document.getElementById('main-login-form').classList.add('hidden');
+            document.getElementById('main-register-form').classList.add('hidden');
+            document.getElementById('main-forgot-password-form').classList.remove('hidden');
+        }
+
+        async function handleForgotPassword(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('forgot-password-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Mengirim...';
+            
+            const email = document.getElementById('forgot-password-email').value;
+            
+            const user = allData.find(d => 
+                d.type === 'user' && 
+                d.email === email
+            );
+            
+            btn.disabled = false;
+            btn.textContent = 'Kirim Password';
+            
+            if (user) {
+                showToast(`Password telah dikirim ke ${email}. Password Anda: ${user.password}`);
+                setTimeout(() => {
+                    showMainLoginForm();
+                    document.getElementById('forgot-password-email').value = '';
+                }, 3000);
+            } else {
+                showToast('Email tidak ditemukan. Silakan daftar terlebih dahulu.');
+            }
+        }
+
+        async function handleMainLogin(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('main-login-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Memproses...';
+            
+            const email = document.getElementById('main-login-email').value;
+            const password = document.getElementById('main-login-password').value;
+            
+            const user = allData.find(d => 
+                d.type === 'user' && 
+                d.email === email && 
+                d.password === password
+            );
+            
+            btn.disabled = false;
+            btn.textContent = 'Masuk';
+            
+            if (user) {
+                currentUser = {
+                    id: user.id,
+                    email: user.email,
+                    name: user.name,
+                    angkatan: user.angkatan,
+                    jurusan: user.jurusan
+                };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                showMainApp();
+                showToast(`Selamat datang, ${currentUser.name}!`);
+            } else {
+                showToast('Email atau password salah. Silakan coba lagi.');
+            }
+        }
+
+        async function handleMainRegister(e) {
+            e.preventDefault();
+            
+            if (allData.length >= 999) {
+                showToast('Maksimum 999 data tercapai. Silakan hapus beberapa data terlebih dahulu.');
+                return;
+            }
+            
+            const btn = document.getElementById('main-register-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Mendaftar...';
+            
+            const email = document.getElementById('main-register-email').value;
+            const password = document.getElementById('main-register-password').value;
+            const name = document.getElementById('main-register-name').value;
+            const angkatan = document.getElementById('main-register-angkatan').value;
+            const jurusan = document.getElementById('main-register-jurusan').value;
+            
+            const existingUser = allData.find(d => d.type === 'user' && d.email === email);
+            if (existingUser) {
+                btn.disabled = false;
+                btn.textContent = 'Daftar';
+                showToast('Email sudah terdaftar. Silakan login.');
+                return;
+            }
+            
+            const result = await window.dataSdk.create({
+                id: Date.now().toString(),
+                type: 'user',
+                email: email,
+                password: password,
+                name: name,
+                angkatan: angkatan,
+                jurusan: jurusan,
+                createdAt: new Date().toISOString()
+            });
+            
+            btn.disabled = false;
+            btn.textContent = 'Daftar';
+            
+            if (result.isOk) {
+                showToast('Pendaftaran berhasil! Silakan login.');
+                showMainLoginForm();
+            } else {
+                showToast('Gagal mendaftar. Silakan coba lagi.');
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            showLoginScreen();
+            showToast('Berhasil logout!');
+        }
+
+        async function onConfigChange(config) {
+            const bgColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+            const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+            
+            document.getElementById('app').style.backgroundColor = bgColor;
+            
+            const surfaces = document.querySelectorAll('.bg-white');
+            surfaces.forEach(el => el.style.backgroundColor = surfaceColor);
+            
+            const texts = document.querySelectorAll('.text-gray-800, .text-gray-700, .text-gray-600');
+            texts.forEach(el => el.style.color = textColor);
+            
+            const primaryBtns = document.querySelectorAll('.bg-purple-600');
+            primaryBtns.forEach(el => {
+                el.style.backgroundColor = primaryColor;
+            });
+            
+            document.getElementById('site-title').textContent = config.site_title || defaultConfig.site_title;
+            document.getElementById('site-tagline').textContent = config.site_tagline || defaultConfig.site_tagline;
+            document.getElementById('welcome-message').textContent = config.welcome_message || defaultConfig.welcome_message;
+        }
+
+        function renderAllSections() {
+            renderDirektori();
+            renderBerita();
+            renderEvent();
+            renderKarier();
+            renderBisnis();
+        }
+
+        function renderDirektori() {
+            const alumni = allData.filter(d => d.type === 'alumni');
+            const container = document.getElementById('alumni-list');
+            const empty = document.getElementById('alumni-empty');
+            
+            if (alumni.length === 0) {
+                container.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            
+            empty.classList.add('hidden');
+            
+            const searchName = document.getElementById('search-name').value.toLowerCase();
+            const searchAngkatan = document.getElementById('search-angkatan').value.toLowerCase();
+            const searchProfesi = document.getElementById('search-profesi').value.toLowerCase();
+            const searchLokasi = document.getElementById('search-lokasi').value.toLowerCase();
+            
+            const filtered = alumni.filter(a => {
+                return (!searchName || a.name.toLowerCase().includes(searchName)) &&
+                       (!searchAngkatan || a.angkatan.toLowerCase().includes(searchAngkatan)) &&
+                       (!searchProfesi || a.profesi.toLowerCase().includes(searchProfesi)) &&
+                       (!searchLokasi || a.lokasi.toLowerCase().includes(searchLokasi));
+            });
+            
+            container.innerHTML = filtered.map(a => `
+                <div class="bg-white rounded-lg shadow-md p-6 card-hover fade-in">
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="bg-purple-100 text-purple-600 rounded-full w-16 h-16 flex items-center justify-center text-2xl font-bold">
+                            ${a.name.charAt(0).toUpperCase()}
+                        </div>
+                        <span class="badge" style="background-color: #e0e7ff; color: #667eea;">${a.angkatan}</span>
+                    </div>
+                    <h4 class="text-xl font-bold text-gray-800 mb-2">${a.name}</h4>
+                    <div class="space-y-2 text-gray-600">
+                        <p><strong>Jurusan:</strong> ${a.jurusan}</p>
+                        <p><strong>Profesi:</strong> ${a.profesi}</p>
+                        <p><strong>Alamat:</strong> ${a.lokasi}</p>
+                        <p><strong>Kontak:</strong> ${a.kontak}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderBerita() {
+            const berita = allData.filter(d => d.type === 'berita');
+            const container = document.getElementById('berita-list');
+            const empty = document.getElementById('berita-empty');
+            
+            if (berita.length === 0) {
+                container.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            
+            empty.classList.add('hidden');
+            
+            container.innerHTML = berita.map(b => `
+                <div class="bg-white rounded-lg shadow-md p-6 card-hover fade-in">
+                    <div class="flex items-start justify-between mb-3">
+                        <span class="badge" style="background-color: #dbeafe; color: #2563eb;">${b.category}</span>
+                        <span class="text-sm text-gray-500">${formatDate(b.date)}</span>
+                    </div>
+                    <h4 class="text-xl font-bold text-gray-800 mb-3">${b.title}</h4>
+                    <p class="text-gray-600 leading-relaxed">${b.content}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderEvent() {
+            const events = allData.filter(d => d.type === 'event');
+            const container = document.getElementById('event-list');
+            const empty = document.getElementById('event-empty');
+            
+            if (events.length === 0) {
+                container.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            
+            empty.classList.add('hidden');
+            
+            container.innerHTML = events.map(e => `
+                <div class="bg-white rounded-lg shadow-md p-6 card-hover fade-in">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="text-3xl">🎉</span>
+                        <h4 class="text-xl font-bold text-gray-800">${e.title}</h4>
+                    </div>
+                    <div class="space-y-2 text-gray-600 mb-4">
+                        <p><strong>📅 Tanggal:</strong> ${formatDate(e.eventDate)}</p>
+                        <p><strong>📍 Lokasi:</strong> ${e.location}</p>
+                        <p class="mt-3">${e.description}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+                        <span class="text-sm text-gray-500">${e.registered || 0} orang terdaftar</span>
+                        <button onclick="registerEvent('${e.__backendId}')" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition text-sm font-semibold">
+                            Daftar Sekarang
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderKarier() {
+            const karier = allData.filter(d => d.type === 'karier');
+            const container = document.getElementById('karier-list');
+            const empty = document.getElementById('karier-empty');
+            
+            if (karier.length === 0) {
+                container.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            
+            empty.classList.add('hidden');
+            
+            container.innerHTML = karier.map(k => `
+                <div class="bg-white rounded-lg shadow-md p-6 card-hover fade-in">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <h4 class="text-xl font-bold text-gray-800">${k.position}</h4>
+                            <p class="text-purple-600 font-semibold mt-1">${k.company}</p>
+                        </div>
+                        <span class="badge" style="background-color: #dcfce7; color: #16a34a;">Lowongan</span>
+                    </div>
+                    <p class="text-gray-600 mb-2"><strong>📍 Lokasi:</strong> ${k.location}</p>
+                    <div class="mt-4 space-y-2">
+                        <p class="text-gray-700"><strong>Kualifikasi:</strong></p>
+                        <p class="text-gray-600 text-sm">${k.requirements}</p>
+                        <p class="text-gray-700 mt-3"><strong>Deskripsi:</strong></p>
+                        <p class="text-gray-600 text-sm">${k.description}</p>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-gray-200 text-sm text-gray-500">
+                        Diposting ${formatDate(k.date)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderBisnis() {
+            const bisnis = allData.filter(d => d.type === 'bisnis');
+            const container = document.getElementById('bisnis-list');
+            const empty = document.getElementById('bisnis-empty');
+            
+            if (bisnis.length === 0) {
+                container.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            
+            empty.classList.add('hidden');
+            
+            container.innerHTML = bisnis.map(b => `
+                <div class="bg-white rounded-lg shadow-md p-6 card-hover fade-in">
+                    <div class="flex items-start justify-between mb-3">
+                        <h4 class="text-xl font-bold text-gray-800">${b.title}</h4>
+                        <span class="badge" style="background-color: #fce7f3; color: #be185d;">${b.category}</span>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed mb-4">${b.description}</p>
+                    <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+                        <span class="text-sm text-gray-500">${formatDate(b.date)}</span>
+                        <span class="text-purple-600 font-semibold">📞 ${b.kontak}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showSection(section) {
+            document.querySelectorAll('.section-content').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`section-${section}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('tab-active'));
+            document.querySelector(`[data-tab="${section}"]`).classList.add('tab-active');
+        }
+
+        function showAddBerita() {
+            document.getElementById('berita-form').classList.remove('hidden');
+        }
+
+        function hideAddBerita() {
+            document.getElementById('berita-form').classList.add('hidden');
+            document.getElementById('berita-title').value = '';
+            document.getElementById('berita-content').value = '';
+        }
+
+        function showAddEvent() {
+            document.getElementById('event-form').classList.remove('hidden');
+        }
+
+        function hideAddEvent() {
+            document.getElementById('event-form').classList.add('hidden');
+            document.getElementById('event-title').value = '';
+            document.getElementById('event-date').value = '';
+            document.getElementById('event-location').value = '';
+            document.getElementById('event-description').value = '';
+        }
+
+        function showAddKarier() {
+            document.getElementById('karier-form').classList.remove('hidden');
+        }
+
+        function hideAddKarier() {
+            document.getElementById('karier-form').classList.add('hidden');
+            document.getElementById('karier-company').value = '';
+            document.getElementById('karier-position').value = '';
+            document.getElementById('karier-location').value = '';
+            document.getElementById('karier-requirements').value = '';
+            document.getElementById('karier-description').value = '';
+        }
+
+        function showAddBisnis() {
+            document.getElementById('bisnis-form').classList.remove('hidden');
+        }
+
+        function hideAddBisnis() {
+            document.getElementById('bisnis-form').classList.add('hidden');
+            document.getElementById('bisnis-title').value = '';
+            document.getElementById('bisnis-kontak').value = '';
+            document.getElementById('bisnis-description').value = '';
+        }
+
+        async function submitProfil(e) {
+            e.preventDefault();
+            
+            if (allData.length >= 999) {
+                showToast('Maksimum 999 data tercapai. Silakan hapus beberapa data terlebih dahulu.');
+                return;
+            }
+            
+            const btn = document.getElementById('profil-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+            
+            const result = await window.dataSdk.create({
+                id: Date.now().toString(),
+                type: 'alumni',
+                name: document.getElementById('profil-name').value,
+                angkatan: document.getElementById('profil-angkatan').value,
+                jurusan: document.getElementById('profil-jurusan').value,
+                profesi: document.getElementById('profil-profesi').value,
+                lokasi: document.getElementById('profil-lokasi').value,
+                kontak: document.getElementById('profil-kontak').value,
+                createdAt: new Date().toISOString()
+            });
+            
+            btn.disabled = false;
+            btn.textContent = 'Simpan Profil';
+            
+            if (result.isOk) {
+                showToast('Profil berhasil disimpan!');
+                document.querySelector('form').reset();
+                showSection('direktori');
+            } else {
+                showToast('Gagal menyimpan profil. Silakan coba lagi.');
+            }
+        }
+
+        async function submitBerita(e) {
+            e.preventDefault();
+            
+            if (allData.length >= 999) {
+                showToast('Maksimum 999 data tercapai. Silakan hapus beberapa data terlebih dahulu.');
+                return;
+            }
+            
+            const btn = document.getElementById('berita-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Memposting...';
+            
+            const result = await window.dataSdk.create({
+                id: Date.now().toString(),
+                type: 'berita',
+                title: document.getElementById('berita-title').value,
+                category: document.getElementById('berita-category').value,
+                content: document.getElementById('berita-content').value,
+                date: new Date().toISOString(),
+                createdAt: new Date().toISOString()
+            });
+            
+            btn.disabled = false;
+            btn.textContent = 'Publikasikan';
+            
+            if (result.isOk) {
+                showToast('Berita berhasil dipublikasikan!');
+                hideAddBerita();
+            } else {
+                showToast('Gagal memposting berita. Silakan coba lagi.');
+            }
+        }
+
+        async function submitEvent(e) {
+            e.preventDefault();
+            
+            if (allData.length >= 999) {
+                showToast('Maksimum 999 data tercapai. Silakan hapus beberapa data terlebih dahulu.');
+                return;
+            }
+            
+            const btn = document.getElementById('event-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Membuat...';
+            
+            const result = await window.dataSdk.create({
+                id: Date.now().toString(),
+                type: 'event',
+                title: document.getElementById('event-title').value,
+                eventDate: document.getElementById('event-date').value,
+                location: document.getElementById('event-location').value,
+                description: document.getElementById('event-description').value,
+                registered: 0,
+                createdAt: new Date().toISOString()
+            });
+            
+            btn.disabled = false;
+            btn.textContent = 'Buat Event';
+            
+            if (result.isOk) {
+                showToast('Event berhasil dibuat!');
+                hideAddEvent();
+            } else {
+                showToast('Gagal membuat event. Silakan coba lagi.');
+            }
+        }
+
+        async function submitKarier(e) {
+            e.preventDefault();
+            
+            if (allData.length >= 999) {
+                showToast('Maksimum 999 data tercapai. Silakan hapus beberapa data terlebih dahulu.');
+                return;
+            }
+            
+            const btn = document.getElementById('karier-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Memposting...';
+            
+            const result = await window.dataSdk.create({
+                id: Date.now().toString(),
+                type: 'karier',
+                company: document.getElementById('karier-company').value,
+                position: document.getElementById('karier-position').value,
+                location: document.getElementById('karier-location').value,
+                requirements: document.getElementById('karier-requirements').value,
+                description: document.getElementById('karier-description').value,
+                date: new Date().toISOString(),
+                createdAt: new Date().toISOString()
+            });
+            
+            btn.disabled = false;
+            btn.textContent = 'Posting Lowongan';
+            
+            if (result.isOk) {
+                showToast('Lowongan berhasil diposting!');
+                hideAddKarier();
+            } else {
+                showToast('Gagal memposting lowongan. Silakan coba lagi.');
+            }
+        }
+
+        async function submitBisnis(e) {
+            e.preventDefault();
+            
+            if (allData.length >= 999) {
+                showToast('Maksimum 999 data tercapai. Silakan hapus beberapa data terlebih dahulu.');
+                return;
+            }
+            
+            const btn = document.getElementById('bisnis-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Memposting...';
+            
+            const result = await window.dataSdk.create({
+                id: Date.now().toString(),
+                type: 'bisnis',
+                title: document.getElementById('bisnis-title').value,
+                category: document.getElementById('bisnis-category').value,
+                kontak: document.getElementById('bisnis-kontak').value,
+                description: document.getElementById('bisnis-description').value,
+                date: new Date().toISOString(),
+                createdAt: new Date().toISOString()
+            });
+            
+            btn.disabled = false;
+            btn.textContent = 'Posting Peluang';
+            
+            if (result.isOk) {
+                showToast('Peluang bisnis berhasil diposting!');
+                hideAddBisnis();
+            } else {
+                showToast('Gagal memposting peluang. Silakan coba lagi.');
+            }
+        }
+
+        async function registerEvent(eventId) {
+            const event = allData.find(d => d.__backendId === eventId);
+            if (!event) return;
+            
+            event.registered = (event.registered || 0) + 1;
+            
+            const result = await window.dataSdk.update(event);
+            
+            if (result.isOk) {
+                showToast('Pendaftaran berhasil!');
+            } else {
+                showToast('Gagal mendaftar event. Silakan coba lagi.');
+            }
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('id-ID', options);
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-4 right-4 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        document.getElementById('search-name').addEventListener('input', renderDirektori);
+        document.getElementById('search-angkatan').addEventListener('input', renderDirektori);
+        document.getElementById('search-profesi').addEventListener('input', renderDirektori);
+        document.getElementById('search-lokasi').addEventListener('input', renderDirektori);
+
+        async function initApp() {
+            try {
+                if (window.dataSdk) {
+                    await window.dataSdk.init(dataHandler);
+                }
+                
+                if (window.elementSdk) {
+                    window.elementSdk.init({
+                        defaultConfig,
+                        onConfigChange,
+                        mapToCapabilities: (config) => ({
+                            recolorables: [
+                                {
+                                    get: () => config.background_color || defaultConfig.background_color,
+                                    set: (value) => {
+                                        config.background_color = value;
+                                        window.elementSdk.setConfig({ background_color: value });
+                                    }
+                                },
+                                {
+                                    get: () => config.surface_color || defaultConfig.surface_color,
+                                    set: (value) => {
+                                        config.surface_color = value;
+                                        window.elementSdk.setConfig({ surface_color: value });
+                                    }
+                                },
+                                {
+                                    get: () => config.text_color || defaultConfig.text_color,
+                                    set: (value) => {
+                                        config.text_color = value;
+                                        window.elementSdk.setConfig({ text_color: value });
+                                    }
+                                },
+                                {
+                                    get: () => config.primary_action_color || defaultConfig.primary_action_color,
+                                    set: (value) => {
+                                        config.primary_action_color = value;
+                                        window.elementSdk.setConfig({ primary_action_color: value });
+                                    }
+                                },
+                                {
+                                    get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+                                    set: (value) => {
+                                        config.secondary_action_color = value;
+                                        window.elementSdk.setConfig({ secondary_action_color: value });
+                                    }
+                                }
+                            ],
+                            borderables: [],
+                            fontEditable: undefined,
+                            fontSizeable: undefined
+                        }),
+                        mapToEditPanelValues: (config) => new Map([
+                            ["site_title", config.site_title || defaultConfig.site_title],
+                            ["site_tagline", config.site_tagline || defaultConfig.site_tagline],
+                            ["welcome_message", config.welcome_message || defaultConfig.welcome_message]
+                        ])
+                    });
+                }
+            } catch (error) {
+                console.error('Init error:', error);
+            }
+        }
+        
+        initApp();
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b93c82d301eff78',t:'MTc2NzYyNDU2My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
